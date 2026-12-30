@@ -392,11 +392,6 @@ export const App: React.FC = () => {
     [members]
   );
 
-  const demoCount = useMemo(
-    () => members.filter((m) => m.is_demo).length,
-    [members]
-  );
-
   if (booting) {
     return (
       <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center gap-4">
@@ -455,7 +450,6 @@ export const App: React.FC = () => {
               payments={payments}
               attendance={attendance}
               onTabChange={setOwnerTab}
-              onRefresh={handleRefreshOwner}
             />
           )}
           {ownerTab === 'members' && (
@@ -496,7 +490,7 @@ export const App: React.FC = () => {
             />
           )}
           {ownerTab === 'settings' && (
-            <SettingsView gym={gym} demoCount={demoCount} onRefresh={handleRefreshOwner} />
+            <SettingsView gym={gym} onRefresh={handleRefreshOwner} />
           )}
         </OwnerLayout>
       );

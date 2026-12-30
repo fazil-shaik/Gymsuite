@@ -100,7 +100,6 @@ export const FeesView: React.FC<FeesViewProps> = ({ gym, members, onRefresh }) =
         mode: paymentMode,
         paid_at: paidAt,
         valid_till: nextValidTill,
-        is_demo: false,
       });
       if (pErr) throw pErr;
 

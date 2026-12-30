@@ -68,7 +68,6 @@ create table if not exists public.members (
   trainer_id uuid references public.trainers(id) on delete set null,
   workout_plan_id uuid references public.workout_plans(id) on delete set null,
   photo_url text,
-  is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -86,7 +85,6 @@ create table if not exists public.payments (
   mode text not null default 'UPI',
   paid_at timestamptz not null default now(),
   valid_till date,
-  is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -98,8 +96,7 @@ create table if not exists public.attendance (
   id uuid primary key default gen_random_uuid(),
   gym_id uuid references public.gyms(id) on delete cascade not null,
   member_id uuid references public.members(id) on delete cascade not null,
-  checked_in_at timestamptz not null default now(),
-  is_demo boolean not null default false
+  checked_in_at timestamptz not null default now()
 );
 
 create index if not exists idx_attendance_gym_id on public.attendance(gym_id);

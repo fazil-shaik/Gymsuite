@@ -7,12 +7,10 @@ import {
   MessageCircle,
   Copy,
   Check,
-  Sparkles,
   ScanLine,
   UserPlus,
   TrendingUp,
   Activity,
-  Loader2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -37,7 +35,6 @@ import {
   getInitials,
   getMonthShortLabel,
 } from '../../lib/utils';
-import { loadDemoDataForGym } from '../../lib/demoData';
 
 interface DashboardViewProps {
   gym: Gym;
@@ -45,7 +42,6 @@ interface DashboardViewProps {
   payments: Payment[];
   attendance: Attendance[];
   onTabChange: (tab: OwnerTab) => void;
-  onRefresh: () => Promise<void>;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -54,11 +50,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   payments,
   attendance,
   onTabChange,
-  onRefresh,
 }) => {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
-  const [loadingDemo, setLoadingDemo] = useState(false);
 
   const memberMap = useMemo(() => {
     const map = new Map<string, Member>();
@@ -135,19 +129,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     }
   };
 
-  const handleQuickLoadDemo = async () => {
-    setLoadingDemo(true);
-    try {
-      const res = await loadDemoDataForGym(gym.id, gym.plan_prices);
-      await onRefresh();
-      toast.success(`Loaded ${res.membersAdded} demo members, ${res.paymentsAdded} payments & ${res.checkInsAdded} check-ins!`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load demo data.');
-    } finally {
-      setLoadingDemo(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Top Banner */}
@@ -205,29 +186,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </div>
-
-      {/* Empty State Banner for fresh gyms */}
-      {members.length === 0 && (
-        <div className="glass-lime rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C6FF00] uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> Quick Start
-            </div>
-            <h3 className="font-display font-bold text-lg text-white">Want to see GymSuite filled with real data?</h3>
-            <p className="text-xs sm:text-sm text-white/65">
-              Load 15 realistic Indian demo members, 2 trainers, 6 months of payments & check-ins. You can clear them anytime in Settings.
-            </p>
-          </div>
-          <button
-            onClick={handleQuickLoadDemo}
-            disabled={loadingDemo}
-            className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C6FF00] hover:brightness-110 text-[#0A0A0A] font-bold text-sm transition cursor-pointer disabled:opacity-60"
-          >
-            {loadingDemo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {loadingDemo ? 'Loading...' : 'Load Demo Data'}
-          </button>
-        </div>
-      )}
 
       {/* 4 Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">

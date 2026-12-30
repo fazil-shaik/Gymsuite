@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
-import { Camera, Save, Sparkles, Trash2, Loader2, IndianRupee, Building2 } from 'lucide-react';
+import { Camera, Save, Loader2, IndianRupee, Building2 } from 'lucide-react';
 import { Gym, PlanPrices } from '../../types';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useToast } from '../ui/Toast';
 import { supabase, uploadGymMedia } from '../../lib/supabase';
 import { cleanIndianPhone, DEFAULT_PLAN_PRICES, MEMBERSHIP_PLANS } from '../../lib/utils';
-import { clearDemoDataForGym, loadDemoDataForGym } from '../../lib/demoData';
 
 interface SettingsViewProps {
   gym: Gym;
-  demoCount: number;
   onRefresh: () => Promise<void>;
 }
 
-export const SettingsView: React.FC<SettingsViewProps> = ({ gym, demoCount, onRefresh }) => {
+export const SettingsView: React.FC<SettingsViewProps> = ({ gym, onRefresh }) => {
   const toast = useToast();
   const [gymName, setGymName] = useState(gym.gym_name);
   const [ownerName, setOwnerName] = useState(gym.owner_name);
@@ -27,9 +24,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ gym, demoCount, onRe
   });
 
   const [saving, setSaving] = useState(false);
-  const [loadingDemo, setLoadingDemo] = useState(false);
-  const [clearingDemo, setClearingDemo] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -69,41 +63,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ gym, demoCount, onRe
     }
   };
 
-  const handleLoadDemo = async () => {
-    setLoadingDemo(true);
-    try {
-      const res = await loadDemoDataForGym(gym.id, prices);
-      await onRefresh();
-      toast.success(
-        `Loaded ${res.membersAdded} demo members, ${res.paymentsAdded} payments & ${res.checkInsAdded} check-ins!`
-      );
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not load demo data.');
-    } finally {
-      setLoadingDemo(false);
-    }
-  };
-
-  const handleClearDemo = async () => {
-    setClearingDemo(true);
-    try {
-      await clearDemoDataForGym(gym.id);
-      setConfirmClear(false);
-      await onRefresh();
-      toast.success('All demo data cleared! Real records remain untouched.');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to clear demo data.');
-    } finally {
-      setClearingDemo(false);
-    }
-  };
-
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold">Settings</h1>
         <p className="text-xs sm:text-sm text-white/55 mt-0.5">
-          Gym profile, logo, membership plan pricing & demo data
+          Gym profile, logo & membership plan pricing
         </p>
       </div>
 
@@ -208,49 +173,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ gym, demoCount, onRe
           Save Settings
         </button>
       </form>
-
-      {/* Demo Data Section */}
-      <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 border border-white/12">
-        <div>
-          <h3 className="font-display font-bold text-lg flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#C6FF00]" /> Demo Data Controls
-          </h3>
-          <p className="text-xs text-white/55 mt-1">
-            Add 15 realistic Indian members (active, due soon & expired), 2 trainers, 6 months of payments, and check-ins. Clearing only removes rows flagged as <code className="font-mono text-[#C6FF00]">is_demo</code>.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleLoadDemo}
-            disabled={loadingDemo}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C6FF00] hover:brightness-110 text-[#0A0A0A] font-bold text-sm cursor-pointer disabled:opacity-60"
-          >
-            {loadingDemo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {loadingDemo ? 'Loading Demo Data...' : 'Load Demo Data'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setConfirmClear(true)}
-            disabled={demoCount === 0}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-500/12 hover:bg-red-500/22 border border-red-500/30 text-red-400 font-bold text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Trash2 className="w-4 h-4" /> Clear Demo Data ({demoCount})
-          </button>
-        </div>
-      </div>
-
-      <ConfirmDialog
-        open={confirmClear}
-        title="Clear Demo Data?"
-        message="This will remove only demo members, demo payments, and demo check-ins. Your real members and payments stay safe."
-        confirmLabel="Clear Demo Data"
-        loading={clearingDemo}
-        onConfirm={handleClearDemo}
-        onCancel={() => setConfirmClear(false)}
-      />
     </div>
   );
 };

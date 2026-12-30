@@ -67,7 +67,6 @@ export interface Member {
   trainer_id: string | null;
   workout_plan_id: string | null;
   photo_url: string | null;
-  is_demo: boolean;
   created_at: string;
 }
 
@@ -81,7 +80,6 @@ export interface Payment {
   mode: string;
   paid_at: string;
   valid_till: string | null;
-  is_demo: boolean;
   created_at: string;
 }
 
@@ -90,7 +88,6 @@ export interface Attendance {
   gym_id: string;
   member_id: string;
   checked_in_at: string;
-  is_demo: boolean;
 }
 
 export interface PaymentRequest {

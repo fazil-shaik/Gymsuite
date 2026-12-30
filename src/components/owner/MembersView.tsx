@@ -198,7 +198,7 @@ export const MembersView: React.FC<MembersViewProps> = ({
       } else {
         const { data: created, error } = await supabase
           .from('members')
-          .insert({ ...payload, is_demo: false })
+          .insert(payload)
           .select('*')
           .single();
         if (error) throw error;
@@ -215,7 +215,6 @@ export const MembersView: React.FC<MembersViewProps> = ({
             mode: paymentMode,
             paid_at: paidAt,
             valid_till: calculatedExpiry,
-            is_demo: false,
           });
           if (pErr) throw pErr;
 
@@ -359,7 +358,7 @@ export const MembersView: React.FC<MembersViewProps> = ({
           <p className="font-display font-bold text-lg text-white/80">No members found</p>
           <p className="text-sm text-white/45">
             {members.length === 0
-              ? 'Add your first member or load demo data from Dashboard/Settings.'
+              ? 'Add your first member to start managing memberships and fees.'
               : 'Try clearing your search or switching the filter.'}
           </p>
           {members.length === 0 && (
@@ -407,7 +406,6 @@ export const MembersView: React.FC<MembersViewProps> = ({
                             <p className="font-semibold text-white">{m.name}</p>
                             <p className="text-[11px] text-white/45">
                               {m.gender}{m.age ? ` • ${m.age} yrs` : ''}
-                              {m.is_demo && <span className="ml-1.5 text-[#C6FF00]/70">DEMO</span>}
                             </p>
                           </div>
                         </div>

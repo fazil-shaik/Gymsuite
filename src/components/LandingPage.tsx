@@ -387,7 +387,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartTrial, onLogin 
               {
                 num: '02',
                 title: 'Add members & set prices',
-                desc: 'Import members with photos or tap "Load Demo Data" to explore the entire dashboard in one click.',
+                desc: 'Add members with photos, assign trainers and workout plans, and customize your membership prices.',
               },
               {
                 num: '03',

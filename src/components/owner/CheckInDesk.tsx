@@ -70,7 +70,6 @@ export const CheckInDesk: React.FC<CheckInDeskProps> = ({ gym, members, onExit, 
           gym_id: gym.id,
           member_id: found.id,
           checked_in_at: new Date().toISOString(),
-          is_demo: false,
         });
         await onCheckedIn();
       }
