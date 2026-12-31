@@ -17,7 +17,9 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { BrandLogo } from './ui/BrandLogo';
+import { CurrencyToggle } from './ui/CurrencyToggle';
 import { InstallAppButton } from './ui/InstallAppButton';
+import { useCurrency } from '../lib/currency';
 import { SubscriptionPlan } from '../types';
 
 interface LandingPageProps {
@@ -107,6 +109,7 @@ const FAQS = [
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onStartTrial, onLogin }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { currency, setCurrency, rate, isLiveRate, formatPrice, formatConverted } = useCurrency();
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
@@ -420,6 +423,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartTrial, onLogin 
           <p className="mt-3 text-sm sm:text-base text-white/60">
             Start free for 14 days. Upgrade anytime via UPI, Razorpay, or Card.
           </p>
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <CurrencyToggle currency={currency} onChange={setCurrency} />
+            <p className="text-[11px] font-mono text-white/40">
+              1 USD ≈ ₹{rate.toFixed(2)} · {isLiveRate ? 'Live exchange rate' : 'Estimated rate'}
+              {currency === 'USD' ? ' · Billed in INR' : ''}
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
@@ -427,9 +437,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartTrial, onLogin 
           <div className="glass-card rounded-3xl p-7 sm:p-8 flex flex-col">
             <p className="text-sm font-semibold text-white/70">Basic Plan</p>
             <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-5xl font-display font-bold">₹499</span>
+              <span className="text-5xl font-display font-bold">{formatPrice(499)}</span>
               <span className="text-white/50 text-sm">/ month</span>
             </div>
+            <p className="mt-1 text-xs font-mono text-[#C6FF00]/80">
+              ≈ {formatConverted(499)} {currency === 'INR' ? 'USD' : 'INR'} / month
+            </p>
             <p className="mt-2 text-sm text-white/55">Perfect for growing neighbourhood gyms.</p>
             <ul className="mt-7 space-y-3 text-sm text-white/80 flex-1">
               {[
@@ -461,9 +474,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartTrial, onLogin 
             </span>
             <p className="text-sm font-semibold text-[#C6FF00]">Pro Plan</p>
             <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-5xl font-display font-bold">₹999</span>
+              <span className="text-5xl font-display font-bold">{formatPrice(999)}</span>
               <span className="text-white/60 text-sm">/ month</span>
             </div>
+            <p className="mt-1 text-xs font-mono text-[#C6FF00]/80">
+              ≈ {formatConverted(999)} {currency === 'INR' ? 'USD' : 'INR'} / month
+            </p>
             <p className="mt-2 text-sm text-white/70">Everything unlimited for serious gym owners.</p>
             <ul className="mt-7 space-y-3 text-sm text-white/90 flex-1">
               {[

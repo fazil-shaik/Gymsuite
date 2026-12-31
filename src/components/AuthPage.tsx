@@ -15,7 +15,9 @@ import {
   Shield,
 } from 'lucide-react';
 import { BrandLogo } from './ui/BrandLogo';
+import { CurrencyToggle } from './ui/CurrencyToggle';
 import { useToast } from './ui/Toast';
+import { useCurrency } from '../lib/currency';
 import { SUPER_ADMIN_EMAIL } from '../config';
 import { supabase } from '../lib/supabase';
 import {
@@ -44,6 +46,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onMemberLoginSuccess,
 }) => {
   const toast = useToast();
+  const { currency, setCurrency, formatPrice, formatConverted } = useCurrency();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [loginTab, setLoginTab] = useState<'owner' | 'member'>(initialLoginTab);
   const [loading, setLoading] = useState(false);
@@ -485,31 +488,40 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </div>
 
               <div>
-                <label className="text-xs text-white/60 font-medium block mb-1.5">Choose Plan (Free for 14 days)</label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-xs text-white/60 font-medium">Choose Plan (Free for 14 days)</label>
+                  <CurrencyToggle currency={currency} onChange={setCurrency} size="sm" />
+                </div>
                 <div className="grid grid-cols-2 gap-2.5">
-                  {(['basic', 'pro'] as const).map((p) => (
-                    <button
-                      type="button"
-                      key={p}
-                      onClick={() => setPlan(p)}
-                      className={`p-3 rounded-xl border text-left transition cursor-pointer relative ${
-                        plan === p
-                          ? 'bg-[#C6FF00]/12 border-[#C6FF00] text-white'
-                          : 'bg-black/40 border-white/10 text-white/65 hover:border-white/25'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-display font-bold text-sm capitalize">{p}</span>
-                        {plan === p && <Check className="w-4 h-4 text-[#C6FF00]" />}
-                      </div>
-                      <p className="text-xs font-mono mt-0.5 text-[#C6FF00]">
-                        {p === 'basic' ? '₹499/mo' : '₹999/mo'}
-                      </p>
-                      <p className="text-[10px] text-white/50 mt-0.5">
-                        {p === 'basic' ? 'Up to 100 members' : 'Unlimited + Reports'}
-                      </p>
-                    </button>
-                  ))}
+                  {(['basic', 'pro'] as const).map((p) => {
+                    const priceInr = p === 'basic' ? 499 : 999;
+                    return (
+                      <button
+                        type="button"
+                        key={p}
+                        onClick={() => setPlan(p)}
+                        className={`p-3 rounded-xl border text-left transition cursor-pointer relative ${
+                          plan === p
+                            ? 'bg-[#C6FF00]/12 border-[#C6FF00] text-white'
+                            : 'bg-black/40 border-white/10 text-white/65 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-display font-bold text-sm capitalize">{p}</span>
+                          {plan === p && <Check className="w-4 h-4 text-[#C6FF00]" />}
+                        </div>
+                        <p className="text-xs font-mono mt-0.5 text-[#C6FF00]">
+                          {formatPrice(priceInr)}/mo
+                        </p>
+                        <p className="text-[10px] font-mono text-white/45">
+                          ≈ {formatConverted(priceInr)}/mo
+                        </p>
+                        <p className="text-[10px] text-white/50 mt-0.5">
+                          {p === 'basic' ? 'Up to 100 members' : 'Unlimited + Reports'}
+                        </p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
